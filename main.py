@@ -58,21 +58,21 @@ def Rodrigues_Rotation(u, theta):
 
     return I + np.sin(theta)*u_hat + (1-np.cos(theta))*(u_hat @ u_hat)
     
-def get_RPY(R):
-	
-	roll = np.atan2(R[2,1], R[2,2])
-	pitch = np.arcsin(-R[2,0])
-	yaw = np.atan2(R[1,0], R[0,0])
-	
-	return roll, pitch, yaw
+def get_roll_pitch(R):
+
+    # World Z points down, so "up" in the body frame is -R[2, :]
+    roll = np.arctan2(-R[2,1], -R[2,2])
+    pitch = np.arcsin(np.clip(R[2,0], -1.0, 1.0))
+
+    return np.degrees(roll), np.degrees(pitch)
 
 def main():
 
     Ts = 1/1000
     last_time = time.monotonic()
 
-    # Orientation (Body -> World)
-    R = np.eye(3)
+    # Orientation (Body -> World), starts level with world Z pointing down
+    R = np.diag([1.0, -1.0, -1.0])
 
     gravity = np.array([0.0, 0.0, 9.81])
 
@@ -125,6 +125,10 @@ def main():
             delta_u = delta_theta / np.linalg.norm(delta_theta)
             dR_corr = Rodrigues_Rotation(delta_u, np.linalg.norm(delta_theta))
             R = R @ dR_corr
+            
+            # Roll and pitch in degrees
+            roll, pitch = get_roll_pitch(R)
+            print(f"Roll: {roll:.1f}°, Pitch: {pitch:.1f}°")
             
             # Linear acceleration
             a_m = R @ (A - gravity_pred) + [0, 0, 19.55]
