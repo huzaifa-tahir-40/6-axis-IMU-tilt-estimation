@@ -1,3 +1,5 @@
+Note: Implementation and results are my own. This report is then made by Claude.
+
 # MPU6050 Gravity Cancellation and Tilt Estimation on Raspberry Pi
 
 An accelerometer always measures gravity along with any real motion. This project removes the gravity vector from MPU6050 accelerometer readings by fusing the accelerometer and gyroscope to track the sensor's orientation. The same orientation also gives the roll and pitch angles.
